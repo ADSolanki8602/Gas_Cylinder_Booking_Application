@@ -71,13 +71,13 @@ export default function OrderTracking() {
       <View style={styles.container}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <Ionicons name=\"arrow-back\" size={24} color=\"#1A1A1A\" />
+            <Ionicons name="arrow-back" size={24} color="#1A1A1A" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Track Order</Text>
           <View style={{ width: 40 }} />
         </View>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size=\"large\" color=\"#FF6B00\" />
+          <ActivityIndicator size="large" color="#FF6B00" />
           <Text style={styles.loadingText}>Loading order details...</Text>
         </View>
       </View>
@@ -89,13 +89,13 @@ export default function OrderTracking() {
       <View style={styles.container}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <Ionicons name=\"arrow-back\" size={24} color=\"#1A1A1A\" />
+            <Ionicons name="arrow-back" size={24} color="#1A1A1A" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Track Order</Text>
           <View style={{ width: 40 }} />
         </View>
         <View style={styles.emptyContainer}>
-          <Ionicons name=\"alert-circle-outline\" size={64} color=\"#CCC\" />
+          <Ionicons name="alert-circle-outline" size={64} color="#CCC" />
           <Text style={styles.emptyText}>{error || 'No order found'}</Text>
           <TouchableOpacity style={styles.retryButton} onPress={() => router.back()}>
             <Text style={styles.retryButtonText}>Go Back</Text>
@@ -112,7 +112,7 @@ export default function OrderTracking() {
     <View style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name=\"arrow-back\" size={24} color=\"#1A1A1A\" />
+          <Ionicons name="arrow-back" size={24} color="#1A1A1A" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Track Order</Text>
         <View style={{ width: 40 }} />
