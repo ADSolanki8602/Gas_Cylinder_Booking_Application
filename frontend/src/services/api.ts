@@ -1,9 +1,28 @@
 import axios from 'axios';
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 import { User, CylinderPrice, Order, Coupon, Offer, CylinderType, OrderStatus, PaymentMethod } from '../types';
 
 const BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL;
 const API_URL = `${BACKEND_URL}/api`;
+
+// Storage wrapper that works on both web and native
+const storage = {
+  async getItem(key: string): Promise<string | null> {
+    if (Platform.OS === 'web') {
+      return localStorage.getItem(key);
+    }
+    return await SecureStore.getItemAsync(key);
+  },
+  
+  async deleteItem(key: string): Promise<void> {
+    if (Platform.OS === 'web') {
+      localStorage.removeItem(key);
+    } else {
+      await SecureStore.deleteItemAsync(key);
+    }
+  }
+};
 
 const api = axios.create({
   baseURL: API_URL,
@@ -15,7 +34,7 @@ const api = axios.create({
 // Request interceptor to add auth token
 api.interceptors.request.use(
   async (config) => {
-    const token = await SecureStore.getItemAsync('authToken');
+    const token = await storage.getItem('authToken');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -32,7 +51,7 @@ api.interceptors.response.use(
   async (error) => {
     if (error.response?.status === 401) {
       // Token expired or invalid, clear auth
-      await SecureStore.deleteItemAsync('authToken');
+      await storage.deleteItem('authToken');
     }
     return Promise.reject(error);
   }
