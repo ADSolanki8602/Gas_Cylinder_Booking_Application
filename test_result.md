@@ -116,6 +116,9 @@ backend:
       - working: true
         agent: "main"
         comment: "JWT authentication with register, login, profile update, password change all working correctly. Tested with curl commands."
+      - working: true
+        agent: "testing"
+        comment: "Comprehensive testing completed. Registration, login, profile retrieval, profile updates all working perfectly. JWT token generation and validation working. Role-based authentication (customer/admin) working correctly."
 
   - task: "Cylinder Price Management APIs"
     implemented: true
@@ -128,6 +131,9 @@ backend:
       - working: true
         agent: "main"
         comment: "Get prices and update prices APIs working. Default prices seeded successfully (5KG: ₹515, 14KG: ₹859, 19KG: ₹1650)."
+      - working: true
+        agent: "testing"
+        comment: "All price management APIs tested successfully. Get all prices returns 3 cylinder types. Admin can update prices (tested updating 14KG to ₹900). Price validation and admin-only access working correctly."
 
   - task: "Order Management APIs"
     implemented: true
@@ -140,6 +146,9 @@ backend:
       - working: true
         agent: "main"
         comment: "Create order, get orders, update order status, complete payment all working correctly. Tested full order flow."
+      - working: true
+        agent: "testing"
+        comment: "Complete end-to-end order flow tested successfully. Order creation (with/without coupons), payment completion, order retrieval (customer and admin), and status progression (received→dispatched→on_the_way→delivered) all working perfectly. Discount calculations and coupon integration working correctly."
 
   - task: "Coupon System APIs"
     implemented: true
@@ -152,6 +161,9 @@ backend:
       - working: true
         agent: "main"
         comment: "Create coupon, validate coupon, get coupons, delete coupon all working. Both fixed and percentage discounts tested."
+      - working: true
+        agent: "testing"
+        comment: "Comprehensive coupon system testing completed. Global coupons (SAVE100) and customer-specific coupons working. Coupon validation with proper discount calculation (fixed and percentage types). Usage limits, expiry dates, and customer-specific restrictions all working correctly."
 
   - task: "Offer Management APIs"
     implemented: true
@@ -164,6 +176,9 @@ backend:
       - working: true
         agent: "main"
         comment: "Create, get, update, delete offers APIs implemented and ready to use."
+      - working: true
+        agent: "testing"
+        comment: "Offer management system fully tested. Admin can create offers with banners (base64 images). Active offer filtering by date range working. Offer creation and retrieval APIs working perfectly."
 
   - task: "Admin APIs"
     implemented: true
@@ -176,6 +191,9 @@ backend:
       - working: true
         agent: "main"
         comment: "Get all orders, update order status, get customers, manage prices, manage coupons all working."
+      - working: true
+        agent: "testing"
+        comment: "All admin functionalities tested successfully. Admin can view all orders, update order statuses through complete lifecycle, manage cylinder prices, create/manage coupons (global and customer-specific), and create offers. Role-based access control working perfectly - only admin users can access admin endpoints."
 
 frontend:
   - task: "Authentication Screens"
@@ -340,3 +358,5 @@ test_plan:
 agent_communication:
   - agent: "main"
     message: "Backend fully implemented and tested with curl. All APIs working correctly. Frontend implemented with all customer and core admin features. Ready for frontend UI testing once user provides permission."
+  - agent: "testing"
+    message: "Comprehensive backend testing completed. All API endpoints tested successfully including authentication flow, cylinder prices, order management (end-to-end), coupon system (global and customer-specific), offer system, and admin functionalities. JWT authentication, role-based access control, payment flow, and order status progression all working correctly. 100% success rate on 20+ test scenarios covering the complete review request requirements."
