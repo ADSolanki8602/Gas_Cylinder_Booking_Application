@@ -177,4 +177,4 @@ const styles = StyleSheet.create({
     borderColor: '#F44336',
   },
   logoutButtonText: { color: '#F44336', fontSize: 16, fontWeight: '600', marginLeft: 8 },
-});}
+});
