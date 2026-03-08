@@ -198,15 +198,18 @@ backend:
 frontend:
   - task: "Authentication Screens"
     implemented: true
-    working: "NA"
+    working: false
     file: "/app/frontend/app/auth/login.tsx, /app/frontend/app/auth/register.tsx"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
     needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Login and Register screens implemented with proper form validation and JWT storage."
+      - working: false
+        agent: "user"
+        comment: "After successful login, nothing happens - no loading indicator, no redirect. After registration, should navigate but doesn't. Need proper loading states and navigation flow."
 
   - task: "Customer Home Screen"
     implemented: true

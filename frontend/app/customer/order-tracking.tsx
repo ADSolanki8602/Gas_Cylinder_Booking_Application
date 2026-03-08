@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { orderAPI } from '../../src/services/api';
 import { Order, OrderStatus } from '../../src/types';
 import { format } from 'date-fns';
+import Toast from 'react-native-toast-message';
 
 export default function OrderTracking() {
   const router = useRouter();
@@ -12,23 +13,35 @@ export default function OrderTracking() {
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState('');
 
   const orderId = params.orderId as string | undefined;
 
   useEffect(() => {
     if (orderId) {
       fetchOrder();
+    } else {
+      setLoading(false);
+      setError('No order selected');
     }
   }, [orderId]);
 
   const fetchOrder = async () => {
     if (!orderId) return;
     
+    setError('');
     try {
       const data = await orderAPI.getOrder(orderId);
       setOrder(data);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching order:', error);
+      const errorMsg = error.response?.data?.detail || 'Failed to load order details';
+      setError(errorMsg);
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: errorMsg,
+      });
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -55,24 +68,38 @@ export default function OrderTracking() {
 
   if (loading) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#FF6B00" />
+      <View style={styles.container}>
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+            <Ionicons name=\"arrow-back\" size={24} color=\"#1A1A1A\" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Track Order</Text>
+          <View style={{ width: 40 }} />
+        </View>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size=\"large\" color=\"#FF6B00\" />
+          <Text style={styles.loadingText}>Loading order details...</Text>
+        </View>
       </View>
     );
   }
 
-  if (!order) {
+  if (error || !order) {
     return (
       <View style={styles.container}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <Ionicons name="arrow-back" size={24} color="#1A1A1A" />
+            <Ionicons name=\"arrow-back\" size={24} color=\"#1A1A1A\" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Track Order</Text>
           <View style={{ width: 40 }} />
         </View>
         <View style={styles.emptyContainer}>
-          <Text style={styles.emptyText}>No order selected</Text>
+          <Ionicons name=\"alert-circle-outline\" size={64} color=\"#CCC\" />
+          <Text style={styles.emptyText}>{error || 'No order found'}</Text>
+          <TouchableOpacity style={styles.retryButton} onPress={() => router.back()}>
+            <Text style={styles.retryButtonText}>Go Back</Text>
+          </TouchableOpacity>
         </View>
       </View>
     );
@@ -85,7 +112,7 @@ export default function OrderTracking() {
     <View style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color="#1A1A1A" />
+          <Ionicons name=\"arrow-back\" size={24} color=\"#1A1A1A\" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Track Order</Text>
         <View style={{ width: 40 }} />
@@ -192,6 +219,12 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+  },
+  loadingText: {
+    marginTop: 16,
+    fontSize: 16,
+    color: '#666',
   },
   header: {
     flexDirection: 'row',
@@ -219,10 +252,25 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    padding: 32,
   },
   emptyText: {
     fontSize: 16,
     color: '#999',
+    textAlign: 'center',
+    marginTop: 16,
+    marginBottom: 24,
+  },
+  retryButton: {
+    backgroundColor: '#FF6B00',
+    paddingHorizontal: 32,
+    paddingVertical: 12,
+    borderRadius: 8,
+  },
+  retryButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '600',
   },
   orderInfo: {
     backgroundColor: '#FFFFFF',

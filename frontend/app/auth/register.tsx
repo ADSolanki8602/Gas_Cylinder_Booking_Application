@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../../src/store/authStore';
@@ -16,7 +17,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 export default function RegisterScreen() {
   const router = useRouter();
-  const register = useAuthStore((state) => state.register);
+  const { register, user, isAuthenticated } = useAuthStore();
   const [formData, setFormData] = useState({
     full_name: '',
     email: '',
@@ -27,8 +28,24 @@ export default function RegisterScreen() {
   });
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+
+  // Navigate when auth state changes
+  useEffect(() => {
+    if (isAuthenticated && user && !loading) {
+      setTimeout(() => {
+        if (user.role === 'admin') {
+          router.replace('/admin/dashboard');
+        } else {
+          router.replace('/customer/home');
+        }
+      }, 100);
+    }
+  }, [isAuthenticated, user, loading]);
 
   const handleRegister = async () => {
+    setError('');
+
     if (
       !formData.full_name ||
       !formData.email ||
@@ -36,17 +53,27 @@ export default function RegisterScreen() {
       !formData.password ||
       !formData.address
     ) {
-      Alert.alert('Error', 'Please fill in all fields');
+      setError('Please fill in all fields');
+      return;
+    }
+
+    if (!formData.email.includes('@')) {
+      setError('Please enter a valid email address');
+      return;
+    }
+
+    if (formData.phone.length < 10) {
+      setError('Please enter a valid phone number');
       return;
     }
 
     if (formData.password !== formData.confirmPassword) {
-      Alert.alert('Error', 'Passwords do not match');
+      setError('Passwords do not match');
       return;
     }
 
     if (formData.password.length < 6) {
-      Alert.alert('Error', 'Password must be at least 6 characters');
+      setError('Password must be at least 6 characters');
       return;
     }
 
@@ -59,13 +86,11 @@ export default function RegisterScreen() {
         password: formData.password,
         address: formData.address,
       });
-      // Navigation will be handled by the root layout based on auth state
+      // Navigation will happen via useEffect
     } catch (error: any) {
-      Alert.alert(
-        'Registration Failed',
-        error.response?.data?.detail || 'Unable to create account'
-      );
-    } finally {
+      console.error('Registration error:', error);
+      const errorMessage = error.response?.data?.detail || 'Unable to create account. Please try again.';
+      setError(errorMessage);
       setLoading(false);
     }
   };
@@ -88,6 +113,13 @@ export default function RegisterScreen() {
         </View>
 
         <View style={styles.form}>
+          {error ? (
+            <View style={styles.errorContainer}>
+              <Ionicons name="alert-circle" size={20} color="#F44336" />
+              <Text style={styles.errorText}>{error}</Text>
+            </View>
+          ) : null}
+
           <View style={styles.inputContainer}>
             <Ionicons name="person-outline" size={20} color="#666" style={styles.inputIcon} />
             <TextInput
@@ -95,8 +127,12 @@ export default function RegisterScreen() {
               placeholder="Full Name"
               placeholderTextColor="#999"
               value={formData.full_name}
-              onChangeText={(text) => setFormData({ ...formData, full_name: text })}
+              onChangeText={(text) => {
+                setFormData({ ...formData, full_name: text });
+                setError('');
+              }}
               autoComplete="name"
+              editable={!loading}
             />
           </View>
 
@@ -107,10 +143,14 @@ export default function RegisterScreen() {
               placeholder="Email"
               placeholderTextColor="#999"
               value={formData.email}
-              onChangeText={(text) => setFormData({ ...formData, email: text })}
+              onChangeText={(text) => {
+                setFormData({ ...formData, email: text });
+                setError('');
+              }}
               keyboardType="email-address"
               autoCapitalize="none"
               autoComplete="email"
+              editable={!loading}
             />
           </View>
 
@@ -121,9 +161,13 @@ export default function RegisterScreen() {
               placeholder="Phone Number"
               placeholderTextColor="#999"
               value={formData.phone}
-              onChangeText={(text) => setFormData({ ...formData, phone: text })}
+              onChangeText={(text) => {
+                setFormData({ ...formData, phone: text });
+                setError('');
+              }}
               keyboardType="phone-pad"
               autoComplete="tel"
+              editable={!loading}
             />
           </View>
 
@@ -134,9 +178,13 @@ export default function RegisterScreen() {
               placeholder="Address"
               placeholderTextColor="#999"
               value={formData.address}
-              onChangeText={(text) => setFormData({ ...formData, address: text })}
+              onChangeText={(text) => {
+                setFormData({ ...formData, address: text });
+                setError('');
+              }}
               multiline
               autoComplete="street-address"
+              editable={!loading}
             />
           </View>
 
@@ -147,13 +195,18 @@ export default function RegisterScreen() {
               placeholder="Password"
               placeholderTextColor="#999"
               value={formData.password}
-              onChangeText={(text) => setFormData({ ...formData, password: text })}
+              onChangeText={(text) => {
+                setFormData({ ...formData, password: text });
+                setError('');
+              }}
               secureTextEntry={!showPassword}
               autoComplete="password"
+              editable={!loading}
             />
             <TouchableOpacity
               onPress={() => setShowPassword(!showPassword)}
               style={styles.eyeIcon}
+              disabled={loading}
             >
               <Ionicons
                 name={showPassword ? 'eye-outline' : 'eye-off-outline'}
@@ -170,9 +223,13 @@ export default function RegisterScreen() {
               placeholder="Confirm Password"
               placeholderTextColor="#999"
               value={formData.confirmPassword}
-              onChangeText={(text) => setFormData({ ...formData, confirmPassword: text })}
+              onChangeText={(text) => {
+                setFormData({ ...formData, confirmPassword: text });
+                setError('');
+              }}
               secureTextEntry={!showPassword}
               autoComplete="password"
+              editable={!loading}
             />
           </View>
 
@@ -181,12 +238,22 @@ export default function RegisterScreen() {
             onPress={handleRegister}
             disabled={loading}
           >
-            <Text style={styles.buttonText}>{loading ? 'Creating Account...' : 'Register'}</Text>
+            {loading ? (
+              <View style={styles.buttonContent}>
+                <ActivityIndicator color="#FFFFFF" size="small" />
+                <Text style={[styles.buttonText, { marginLeft: 8 }]}>Creating Account...</Text>
+              </View>
+            ) : (
+              <Text style={styles.buttonText}>Register</Text>
+            )}
           </TouchableOpacity>
 
           <View style={styles.loginContainer}>
             <Text style={styles.loginText}>Already have an account? </Text>
-            <TouchableOpacity onPress={() => router.push('/auth/login')}>
+            <TouchableOpacity 
+              onPress={() => router.push('/auth/login')}
+              disabled={loading}
+            >
               <Text style={styles.loginLink}>Login</Text>
             </TouchableOpacity>
           </View>
@@ -232,6 +299,20 @@ const styles = StyleSheet.create({
   form: {
     width: '100%',
   },
+  errorContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFEBEE',
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 16,
+  },
+  errorText: {
+    color: '#F44336',
+    fontSize: 14,
+    marginLeft: 8,
+    flex: 1,
+  },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -265,7 +346,11 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   buttonDisabled: {
-    opacity: 0.6,
+    opacity: 0.7,
+  },
+  buttonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   buttonText: {
     color: '#FFFFFF',
