@@ -103,11 +103,11 @@ export default function AdminCoupons() {
     return (
       <View style={styles.container}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()}><Ionicons name=\"arrow-back\" size={24} color=\"#1A1A1A\" /></TouchableOpacity>
+          <TouchableOpacity onPress={() => router.back()}><Ionicons name="arrow-back" size={24} color="#1A1A1A" /></TouchableOpacity>
           <Text style={styles.headerTitle}>Coupon Management</Text>
           <View style={{ width: 40 }} />
         </View>
-        <View style={styles.loadingContainer}><ActivityIndicator size=\"large\" color=\"#FF6B00\" /></View>
+        <View style={styles.loadingContainer}><ActivityIndicator size="large" color="#FF6B00" /></View>
       </View>
     );
   }
@@ -115,15 +115,15 @@ export default function AdminCoupons() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()}><Ionicons name=\"arrow-back\" size={24} color=\"#1A1A1A\" /></TouchableOpacity>
+        <TouchableOpacity onPress={() => router.back()}><Ionicons name="arrow-back" size={24} color="#1A1A1A" /></TouchableOpacity>
         <Text style={styles.headerTitle}>Coupons</Text>
-        <TouchableOpacity onPress={() => setModalVisible(true)}><Ionicons name=\"add-circle\" size={28} color=\"#FF6B00\" /></TouchableOpacity>
+        <TouchableOpacity onPress={() => setModalVisible(true)}><Ionicons name="add-circle" size={28} color="#FF6B00" /></TouchableOpacity>
       </View>
 
       <ScrollView style={styles.content}>
         {coupons.length === 0 ? (
           <View style={styles.emptyContainer}>
-            <Ionicons name=\"ticket-outline\" size={64} color=\"#CCC\" />
+            <Ionicons name="ticket-outline" size={64} color="#CCC" />
             <Text style={styles.emptyText}>No coupons yet</Text>
             <TouchableOpacity style={styles.createButton} onPress={() => setModalVisible(true)}>
               <Text style={styles.createButtonText}>Create First Coupon</Text>
@@ -135,7 +135,7 @@ export default function AdminCoupons() {
               <View style={styles.couponHeader}>
                 <Text style={styles.couponCode}>{coupon.code}</Text>
                 <TouchableOpacity onPress={() => handleDelete(coupon.id)}>
-                  <Ionicons name=\"trash-outline\" size={20} color=\"#F44336\" />
+                  <Ionicons name="trash-outline" size={20} color="#F44336" />
                 </TouchableOpacity>
               </View>
               <Text style={styles.couponDiscount}>
@@ -149,18 +149,18 @@ export default function AdminCoupons() {
         )}
       </ScrollView>
 
-      <Modal visible={modalVisible} animationType=\"slide\" transparent>
+      <Modal visible={modalVisible} animationType="slide" transparent>
         <View style={styles.modalContainer}>
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Create Coupon</Text>
               <TouchableOpacity onPress={() => { setModalVisible(false); resetForm(); }}>
-                <Ionicons name=\"close\" size={24} color=\"#666\" />
+                <Ionicons name="close" size={24} color="#666" />
               </TouchableOpacity>
             </View>
             <ScrollView>
-              <TextInput style={styles.input} placeholder=\"Coupon Code (e.g., SAVE100)\" value={formData.code} onChangeText={(text) => setFormData({ ...formData, code: text })} autoCapitalize=\"characters\" />
-              <TextInput style={styles.input} placeholder=\"Discount Amount\" value={formData.discount_amount} onChangeText={(text) => setFormData({ ...formData, discount_amount: text })} keyboardType=\"decimal-pad\" />
+              <TextInput style={styles.input} placeholder="Coupon Code (e.g., SAVE100)" value={formData.code} onChangeText={(text) => setFormData({ ...formData, code: text })} autoCapitalize="characters" />
+              <TextInput style={styles.input} placeholder="Discount Amount" value={formData.discount_amount} onChangeText={(text) => setFormData({ ...formData, discount_amount: text })} keyboardType="decimal-pad" />
               <View style={styles.typeContainer}>
                 <TouchableOpacity style={[styles.typeButton, formData.discount_type === 'fixed' && styles.typeButtonActive]} onPress={() => setFormData({ ...formData, discount_type: 'fixed' })}>
                   <Text style={[styles.typeButtonText, formData.discount_type === 'fixed' && styles.typeButtonTextActive]}>Fixed (₹)</Text>
@@ -169,10 +169,10 @@ export default function AdminCoupons() {
                   <Text style={[styles.typeButtonText, formData.discount_type === 'percentage' && styles.typeButtonTextActive]}>Percentage (%)</Text>
                 </TouchableOpacity>
               </View>
-              <TextInput style={styles.input} placeholder=\"Expiry Date (YYYY-MM-DD)\" value={formData.expiry_date} onChangeText={(text) => setFormData({ ...formData, expiry_date: text })} />
-              <TextInput style={styles.input} placeholder=\"Usage Limit\" value={formData.usage_limit} onChangeText={(text) => setFormData({ ...formData, usage_limit: text })} keyboardType=\"number-pad\" />
+              <TextInput style={styles.input} placeholder="Expiry Date (YYYY-MM-DD)" value={formData.expiry_date} onChangeText={(text) => setFormData({ ...formData, expiry_date: text })} />
+              <TextInput style={styles.input} placeholder="Usage Limit" value={formData.usage_limit} onChangeText={(text) => setFormData({ ...formData, usage_limit: text })} keyboardType="number-pad" />
               <TouchableOpacity style={styles.checkboxContainer} onPress={() => setFormData({ ...formData, customer_specific: !formData.customer_specific })}>
-                <Ionicons name={formData.customer_specific ? 'checkbox' : 'square-outline'} size={24} color=\"#FF6B00\" />
+                <Ionicons name={formData.customer_specific ? 'checkbox' : 'square-outline'} size={24} color="#FF6B00" />
                 <Text style={styles.checkboxLabel}>Customer Specific</Text>
               </TouchableOpacity>
               {formData.customer_specific && customers.length > 0 && (
